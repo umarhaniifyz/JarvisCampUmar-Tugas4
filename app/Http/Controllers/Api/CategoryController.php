@@ -8,7 +8,9 @@ use App\Models\Category;
 
 class CategoryController extends Controller
 {
-    // Tampilkan semua kategori
+    /**
+     * Menampilkan semua kategori
+     */
     public function index()
     {
         $categories = Category::all();
@@ -28,18 +30,17 @@ class CategoryController extends Controller
         ], 200);
     }
 
-    // Tambah kategori baru
+    /**
+     * Menambahkan kategori baru
+     */
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'name' => 'required|string|unique:categories,name|max:255',
             'description' => 'required|string|max:500'
         ]);
 
-        $category = Category::create([
-            'name' => $request->name,
-            'description' => $request->description
-        ]);
+        $category = Category::create($validated);
 
         return response()->json([
             'status' => true,
@@ -48,10 +49,13 @@ class CategoryController extends Controller
         ], 201);
     }
 
-    // Update kategori
+    /**
+     * Memperbarui kategori berdasarkan ID
+     */
     public function update(Request $request, $id)
     {
         $category = Category::find($id);
+
         if (!$category) {
             return response()->json([
                 'status' => false,
@@ -59,15 +63,12 @@ class CategoryController extends Controller
             ], 404);
         }
 
-        $request->validate([
+        $validated = $request->validate([
             'name' => 'required|string|unique:categories,name,' . $id . '|max:255',
             'description' => 'required|string|max:500'
         ]);
 
-        $category->update([
-            'name' => $request->name,
-            'description' => $request->description
-        ]);
+        $category->update($validated);
 
         return response()->json([
             'status' => true,
@@ -76,10 +77,13 @@ class CategoryController extends Controller
         ], 200);
     }
 
-    // Hapus kategori
+    /**
+     * Menghapus kategori
+     */
     public function destroy($id)
     {
         $category = Category::find($id);
+
         if (!$category) {
             return response()->json([
                 'status' => false,
