@@ -8,58 +8,89 @@ use App\Models\Category;
 
 class CategoryController extends Controller
 {
-    // Menampilkan semua data kategori
+    // Tampilkan semua kategori
     public function index()
     {
         $categories = Category::all();
+
+        if ($categories->isEmpty()) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Data kategori tidak tersedia',
+                'data' => []
+            ], 404);
+        }
+
         return response()->json([
-            'message' => 'List kategori berhasil diambil',
+            'status' => true,
+            'message' => 'Daftar kategori berhasil diambil',
             'data' => $categories
         ], 200);
     }
 
-    // Menyimpan kategori baru
+    // Tambah kategori baru
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required|string|max:255'
+            'name' => 'required|string|unique:categories,name|max:255',
+            'description' => 'required|string|max:500'
         ]);
 
         $category = Category::create([
-            'name' => $request->name
+            'name' => $request->name,
+            'description' => $request->description
         ]);
 
         return response()->json([
+            'status' => true,
             'message' => 'Kategori berhasil ditambahkan',
             'data' => $category
         ], 201);
     }
 
-    // Memperbarui kategori berdasarkan ID
+    // Update kategori
     public function update(Request $request, $id)
     {
+        $category = Category::find($id);
+        if (!$category) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Kategori tidak ditemukan'
+            ], 404);
+        }
+
         $request->validate([
-            'name' => 'required|string|max:255'
+            'name' => 'required|string|unique:categories,name,' . $id . '|max:255',
+            'description' => 'required|string|max:500'
         ]);
 
-        $category = Category::findOrFail($id);
         $category->update([
-            'name' => $request->name
+            'name' => $request->name,
+            'description' => $request->description
         ]);
 
         return response()->json([
+            'status' => true,
             'message' => 'Kategori berhasil diperbarui',
             'data' => $category
         ], 200);
     }
 
-    // Menghapus kategori berdasarkan ID
+    // Hapus kategori
     public function destroy($id)
     {
-        $category = Category::findOrFail($id);
+        $category = Category::find($id);
+        if (!$category) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Kategori tidak ditemukan'
+            ], 404);
+        }
+
         $category->delete();
 
         return response()->json([
+            'status' => true,
             'message' => 'Kategori berhasil dihapus'
         ], 200);
     }
